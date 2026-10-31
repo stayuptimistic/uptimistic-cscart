@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<addon scheme="3.0">
+    <id>uptimistic</id>
+    <version>1.0.0</version>
+    <priority>5000</priority>
+    <status>active</status>
+    <default_language>en</default_language>
+    <supplier>Uptimistic</supplier>
+    <supplier_link>https://github.com/stayuptimistic/uptimistic-cscart</supplier_link>
+    <compatibility>
+        <core_version>
+            <min>4.9.1</min>
+        </core_version>
+        <php_version>
+            <min>5.6.0</min>
+        </php_version>
+    </compatibility>
+    <settings edition_type="ROOT">
+        <sections>
+            <section id="general">
+                <items>
+                    <item id="report_secret">
+                        <type>password</type>
+                        <default_value/>
+                    </item>
+                    <item id="setup">
+                        <type>info</type>
+                        <handler>fn_uptimistic_settings_info</handler>
+                    </item>
+                </items>
+            </section>
+        </sections>
+    </settings>
+    <queries>
+        <item for="install">
+            CREATE TABLE IF NOT EXISTS `?:uptimistic_report_signatures` (
+                `signature_hash` char(40) NOT NULL,
+                `expires_at` int(11) unsigned NOT NULL,
+                PRIMARY KEY (`signature_hash`),
+                KEY `expires_at` (`expires_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+        </item>
+        <item for="uninstall">DROP TABLE IF EXISTS `?:uptimistic_report_signatures`;</item>
+    </queries>
+</addon>

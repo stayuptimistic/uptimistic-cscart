@@ -1,0 +1,5 @@
+{"packages": [
+  {"name": "smarty/smarty", "version": "v4.5.5"},
+  {"name": "guzzlehttp/guzzle", "version": "7.9.2"},
+  {"name": "phpunit/phpunit", "version": "9.6.0"}
+], "dev-package-names": ["phpunit/phpunit"]}

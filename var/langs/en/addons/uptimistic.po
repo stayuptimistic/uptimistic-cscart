@@ -1,0 +1,33 @@
+msgid ""
+msgstr "Project-Id-Version: uptimistic\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: English\n"
+"Language: en_US"
+
+msgctxt "Addons::name::uptimistic"
+msgid "Uptimistic app report"
+msgstr "Uptimistic app report"
+
+msgctxt "Addons::description::uptimistic"
+msgid "Tells your Uptimistic monitor what the shop runs on: CS-Cart, PHP, the database, packages and add-ons, with versions. Signed, read-only."
+msgstr "Tells your Uptimistic monitor what the shop runs on: CS-Cart, PHP, the database, packages and add-ons, with versions. Signed, read-only."
+
+msgctxt "SettingsOptions::uptimistic::report_secret"
+msgid "Report secret"
+msgstr "Report secret"
+
+msgctxt "SettingsTooltips::uptimistic::report_secret"
+msgid "The secret shown on the App report monitor in Uptimistic."
+msgstr "The secret shown on the App report monitor in Uptimistic."
+
+msgctxt "SettingsOptions::uptimistic::setup"
+msgid "Monitor URL"
+msgstr "Monitor URL"
+
+msgctxt "Languages::uptimistic.monitor_url"
+msgid "Use this as the monitor's URL: <code>[url]</code>"
+msgstr "Use this as the monitor's URL: <code>[url]</code>"
+
+msgctxt "Languages::uptimistic.secret_missing"
+msgid "The report answers nobody until the secret is at least [length] characters long."
+msgstr "The report answers nobody until the secret is at least [length] characters long."

@@ -1,0 +1,129 @@
+<?php
+
+namespace Uptimistic\CsCart\Tests;
+
+use PHPUnit\Framework\TestCase;
+use Tygh\Addons\Uptimistic\Report;
+
+class ReportTest extends TestCase
+{
+    /**
+     * @param array<string, mixed> $facts
+     *
+     * @return array<string, mixed>
+     */
+    private function report(array $facts = [], string $fixture = 'shop'): array
+    {
+        return (new Report(__DIR__ . '/fixtures/' . $fixture))->build(array_merge([
+            'name'             => 'Shop',
+            'environment'      => 'production',
+            'debug'            => false,
+            'platform'         => 'CS-Cart',
+            'platform_version' => '4.19.1.SP1',
+            'server_software'  => null,
+            'database_version' => '8.0.41',
+            'redis_version'    => null,
+            'addons'           => [],
+        ], $facts));
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     *
+     * @return array<string, string|null>|null
+     */
+    private function find(array $report, string $name, ?string $ecosystem = null): ?array
+    {
+        foreach ($report['components'] as $component) {
+            if ($component['name'] === $name && ($ecosystem === null || ($component['ecosystem'] ?? null) === $ecosystem)) {
+                return $component;
+            }
+        }
+
+        return null;
+    }
+
+    public function test_the_report_names_the_shop_and_what_it_runs_on(): void
+    {
+        $report = $this->report();
+
+        $this->assertSame('uptimistic.app-report/1', $report['format']);
+        $this->assertSame(['name' => 'Shop', 'environment' => 'production', 'debug' => false], $report['app']);
+        $this->assertSame(['type' => 'platform', 'name' => 'CS-Cart', 'version' => '4.19.1.SP1'], $report['components'][0]);
+        $this->assertSame(['type' => 'runtime', 'name' => 'PHP', 'version' => PHP_VERSION], $report['components'][1]);
+        $this->assertSame(['type' => 'database', 'name' => 'mysql', 'version' => '8.0.41'], $this->find($report, 'mysql'));
+    }
+
+    public function test_debug_mode_is_reported(): void
+    {
+        $this->assertTrue($this->report(['debug' => true])['app']['debug']);
+    }
+
+    public function test_redis_is_listed_only_when_the_shop_uses_it(): void
+    {
+        $this->assertNull($this->find($this->report(), 'Redis'));
+        $this->assertSame('7.2.4', $this->find($this->report(['redis_version' => '7.2.4']), 'Redis')['version']);
+    }
+
+    public function test_composer_packages_are_reported_without_the_dev_ones(): void
+    {
+        $report = $this->report();
+
+        $this->assertSame(
+            ['type' => 'package', 'ecosystem' => 'Packagist', 'name' => 'smarty/smarty', 'version' => 'v4.5.5'],
+            $this->find($report, 'smarty/smarty', 'Packagist')
+        );
+        $this->assertNull($this->find($report, 'phpunit/phpunit'));
+    }
+
+    public function test_composer_1_package_lists_are_read_too(): void
+    {
+        $this->assertSame('6.5.8', $this->find($this->report([], 'composer1'), 'guzzlehttp/guzzle', 'Packagist')['version']);
+    }
+
+    public function test_the_javascript_libraries_are_reported_with_their_npm_names(): void
+    {
+        $report = $this->report();
+
+        $this->assertSame('3.5.1', $this->find($report, 'jquery', 'npm')['version']);
+        $this->assertSame('3.3.0', $this->find($report, 'jquery-migrate', 'npm')['version']);
+        $this->assertSame('1.13.2', $this->find($report, 'jquery-ui', 'npm')['version']);
+        $this->assertSame('2.3.0', $this->find($report, 'bootstrap', 'npm')['version']);
+    }
+
+    public function test_jquery_without_a_version_in_its_file_name_comes_from_the_banner(): void
+    {
+        $report = $this->report([], 'oldshop');
+
+        $this->assertSame('1.9.1', $this->find($report, 'jquery', 'npm')['version']);
+        $this->assertNull($this->find($report, 'jquery-migrate'));
+    }
+
+    public function test_add_ons_stay_out_of_the_lookup_ecosystems(): void
+    {
+        $component = $this->find($this->report(['addons' => ['seo' => '1.0', 'custom' => '']]), 'seo');
+
+        $this->assertSame(['type' => 'package', 'ecosystem' => 'CS-Cart add-on', 'name' => 'seo', 'version' => '1.0'], $component);
+        $this->assertNull($this->find($this->report(['addons' => ['custom' => '']]), 'custom')['version']);
+    }
+
+    public function test_the_web_server_comes_from_the_request(): void
+    {
+        $this->assertSame(
+            ['type' => 'server', 'name' => 'Apache', 'version' => '2.4.62'],
+            $this->find($this->report(['server_software' => 'Apache/2.4.62 (Unix)']), 'Apache')
+        );
+        $this->assertSame(
+            ['type' => 'server', 'name' => 'LiteSpeed', 'version' => null],
+            $this->find($this->report(['server_software' => 'LiteSpeed']), 'LiteSpeed')
+        );
+    }
+
+    public function test_php_s_built_in_server_is_not_a_web_server(): void
+    {
+        $this->assertNull($this->find($this->report(['server_software' => 'PHP 8.4.1 Development Server']), 'PHP Development'));
+        $types = array_column($this->report(['server_software' => 'PHP 8.4.1 Development Server'])['components'], 'type');
+
+        $this->assertNotContains('server', $types);
+    }
+}

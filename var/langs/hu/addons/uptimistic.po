@@ -1,0 +1,33 @@
+msgid ""
+msgstr "Project-Id-Version: uptimistic\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: Hungarian\n"
+"Language: hu_HU"
+
+msgctxt "Addons::name::uptimistic"
+msgid "Uptimistic app report"
+msgstr "Uptimistic alkalmazásjelentés"
+
+msgctxt "Addons::description::uptimistic"
+msgid "Tells your Uptimistic monitor what the shop runs on: CS-Cart, PHP, the database, packages and add-ons, with versions. Signed, read-only."
+msgstr "Megmondja az Uptimistic monitornak, min fut a bolt: CS-Cart, PHP, adatbázis, csomagok és bővítmények, verziókkal. Aláírt, csak olvasható."
+
+msgctxt "SettingsOptions::uptimistic::report_secret"
+msgid "Report secret"
+msgstr "Jelentés titkos kulcsa"
+
+msgctxt "SettingsTooltips::uptimistic::report_secret"
+msgid "The secret shown on the App report monitor in Uptimistic."
+msgstr "Az Uptimistic App report monitorján látható titkos kulcs."
+
+msgctxt "SettingsOptions::uptimistic::setup"
+msgid "Monitor URL"
+msgstr "Monitor URL"
+
+msgctxt "Languages::uptimistic.monitor_url"
+msgid "Use this as the monitor's URL: <code>[url]</code>"
+msgstr "Ezt add meg a monitor URL-jeként: <code>[url]</code>"
+
+msgctxt "Languages::uptimistic.secret_missing"
+msgid "The report answers nobody until the secret is at least [length] characters long."
+msgstr "A jelentés senkinek sem válaszol, amíg a titkos kulcs nem legalább [length] karakter hosszú."

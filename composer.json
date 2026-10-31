@@ -1,0 +1,18 @@
+{
+    "name": "stayuptimistic/uptimistic-cscart",
+    "description": "Tells your Uptimistic monitor what a CS-Cart shop runs on: CS-Cart, PHP, the database, packages and add-ons, with versions. Signed, read-only.",
+    "type": "project",
+    "license": "MIT",
+    "require-dev": {
+        "phpunit/phpunit": "^9.5|^10.5|^11.0|^12.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tygh\\Addons\\Uptimistic\\": "app/addons/uptimistic/Tygh/Addons/Uptimistic/",
+            "Uptimistic\\CsCart\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
