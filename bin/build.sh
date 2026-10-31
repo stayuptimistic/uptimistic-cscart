@@ -5,5 +5,5 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p build
 rm -f build/uptimistic.zip
-zip -qr build/uptimistic.zip app var -x '*.DS_Store'
+zip -qr build/uptimistic.zip app design var -x '*.DS_Store'
 echo build/uptimistic.zip

@@ -4,6 +4,7 @@
     <version>1.0.0</version>
     <priority>5000</priority>
     <status>active</status>
+    <has_icon>true</has_icon>
     <default_language>en</default_language>
     <supplier>Uptimistic</supplier>
     <supplier_link>https://github.com/stayuptimistic/uptimistic-cscart</supplier_link>
