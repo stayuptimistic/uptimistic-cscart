@@ -2,7 +2,9 @@
 
 use Tygh\Addons\Uptimistic\Report;
 use Tygh\Addons\Uptimistic\Signature;
+use Tygh\Addons\SchemesManager;
 use Tygh\Registry;
+use Tygh\Snapshot;
 use Tygh\UpgradeCenter\App;
 
 defined('BOOTSTRAP') or die('Access denied');
@@ -145,6 +147,8 @@ function fn_uptimistic_facts()
 {
     $environment = Registry::get('config.uptimistic_environment');
 
+    $addons = fn_uptimistic_active_addons();
+
     return [
         'name'                     => Registry::get('settings.Company.company_name') ?: PRODUCT_NAME,
         'environment'              => $environment ? (string) $environment : 'production',
@@ -154,7 +158,8 @@ function fn_uptimistic_facts()
         'server_software'          => isset($_SERVER['SERVER_SOFTWARE']) ? (string) $_SERVER['SERVER_SOFTWARE'] : null,
         'database_version'         => fn_uptimistic_database_version(),
         'redis_version'            => fn_uptimistic_redis_version(),
-        'addons'                   => fn_uptimistic_active_addons(),
+        'addons'                   => $addons,
+        'external_addons'          => fn_uptimistic_external_addons(array_keys($addons)),
         'latest_available_version' => fn_get_storage_data('latest_available_version') ?: null,
     ];
 }
@@ -199,6 +204,37 @@ function fn_uptimistic_active_addons()
     }
 
     return $addons;
+}
+
+/**
+ * The add-ons not from CS-Cart itself, as CS-Cart tells them apart. Without its
+ * list of core add-ons none count as external, so no alert rests on a guess.
+ *
+ * @param array<int, string> $addons
+ *
+ * @return list<string>
+ */
+function fn_uptimistic_external_addons(array $addons)
+{
+    $external = [];
+
+    try {
+        if (!Snapshot::getCoreAddons()) {
+            return [];
+        }
+
+        foreach ($addons as $addon) {
+            $scheme = SchemesManager::getScheme($addon);
+
+            if ($scheme && !$scheme->isCoreAddon()) {
+                $external[] = (string) $addon;
+            }
+        }
+    } catch (\Exception $e) {
+        return [];
+    }
+
+    return $external;
 }
 
 /**

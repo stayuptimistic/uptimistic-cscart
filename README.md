@@ -63,7 +63,8 @@ API user or key is needed.
   alone, and Uptimistic lists their vulnerabilities as information without changing the monitor's status.
 - **JavaScript libraries**: jQuery, jQuery Migrate, jQuery UI and Bootstrap from `js/lib`, under their npm
   names so that their advisories can be looked up.
-- **Add-ons**: the id and version of each active add-on. They are listed only; no lookups run on them.
+- **Add-ons**: the id and version of each active add-on. They are listed only; no lookups run on them. Add-ons
+  not from CS-Cart carry `external`, so the monitor can be set to alert on their updates.
 - **Updates**: what CS-Cart's Upgrade Center has found, as `latest` (the next upgrade on offer) and, for
   CS-Cart, `newest` (the newest release of all). Add-ons are covered when they have an upgrade connector, such
   as those from the Marketplace. Once a day, after answering, the report asks the Upgrade Center to look again,

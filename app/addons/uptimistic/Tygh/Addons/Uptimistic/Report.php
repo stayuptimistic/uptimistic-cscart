@@ -28,7 +28,7 @@ class Report
     }
 
     /**
-     * @param array{name: string, environment: string, debug: bool, platform: string, platform_version: string, server_software: string|null, database_version: string|null, redis_version: string|null, addons: array<string, string>, latest_available_version: string|null} $facts
+     * @param array{name: string, environment: string, debug: bool, platform: string, platform_version: string, server_software: string|null, database_version: string|null, redis_version: string|null, addons: array<string, string>, external_addons: list<string>, latest_available_version: string|null} $facts
      *
      * @return array{format: string, app: array{name: string, environment: string, debug: bool}, components: list<array<string, string|null>>}
      */
@@ -63,7 +63,7 @@ class Report
                 $components,
                 $this->composerPackages($facts['platform']),
                 $this->javascriptLibraries($facts['platform']),
-                $this->addons($facts['addons'], $updates)
+                $this->addons($facts['addons'], $facts['external_addons'], $updates)
             ),
         ];
     }
@@ -283,7 +283,7 @@ class Report
      *
      * @return list<array<string, string|null>>
      */
-    private function addons(array $addons, array $updates)
+    private function addons(array $addons, array $external, array $updates)
     {
         $components = [];
 
@@ -294,6 +294,10 @@ class Report
                 'name'      => (string) $id,
                 'version'   => $version !== '' ? (string) $version : null,
             ];
+
+            if (in_array((string) $id, $external, true)) {
+                $component['external'] = true;
+            }
 
             // An upgrade the add-on has already passed stays on disk until someone clears it.
             if ($version !== '' && isset($updates[$id]) && self::isNewer($updates[$id]['to'], (string) $version)) {

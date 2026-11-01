@@ -24,6 +24,7 @@ class ReportTest extends TestCase
             'database_version' => '8.0.41',
             'redis_version'    => null,
             'addons'           => [],
+            'external_addons'  => [],
             'latest_available_version' => null,
         ], $facts));
     }
@@ -175,6 +176,14 @@ class ReportTest extends TestCase
         $this->assertSame('Multi-Vendor', $this->find($report, 'jquery', 'npm')['bundled_with']);
         $this->assertSame('Multi-Vendor', $this->find($report, 'smarty/smarty', 'Packagist')['bundled_with']);
         $this->assertArrayNotHasKey('bundled_with', $this->find($report, 'seo'));
+    }
+
+    public function test_external_add_ons_say_so(): void
+    {
+        $report = $this->report(['addons' => ['seo' => '1.0', 'ab__antibot' => '1.1.0'], 'external_addons' => ['ab__antibot']]);
+
+        $this->assertTrue($this->find($report, 'ab__antibot')['external']);
+        $this->assertArrayNotHasKey('external', $this->find($report, 'seo'));
     }
 
     public function test_the_version_comes_from_addon_xml(): void
