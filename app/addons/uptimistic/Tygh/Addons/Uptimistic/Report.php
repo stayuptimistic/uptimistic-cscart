@@ -127,6 +127,20 @@ class Report
     }
 
     /**
+     * The version an add-on's addon.xml declares.
+     *
+     * @param string $addon_xml
+     *
+     * @return string|null
+     */
+    public static function versionIn($addon_xml)
+    {
+        $xml = is_file($addon_xml) ? file_get_contents($addon_xml) : false;
+
+        return $xml !== false && preg_match('~<version>\s*([^<\s]+)\s*</version>~', $xml, $match) === 1 ? $match[1] : null;
+    }
+
+    /**
      * Whether a version is newer, service packs included: 4.14.2.SP1 comes after 4.14.2.
      *
      * @param string $version

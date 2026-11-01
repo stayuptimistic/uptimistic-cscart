@@ -190,7 +190,15 @@ function fn_uptimistic_active_addons()
         return [];
     }
 
-    return is_array($addons) ? $addons : [];
+    $addons = is_array($addons) ? $addons : [];
+
+    // Overwriting the add-on with a newer zip leaves the old version in the database.
+    if (isset($addons['uptimistic'])) {
+        $version = Report::versionIn(__DIR__ . '/addon.xml');
+        $addons['uptimistic'] = $version !== null ? $version : $addons['uptimistic'];
+    }
+
+    return $addons;
 }
 
 /**

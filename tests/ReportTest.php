@@ -168,6 +168,15 @@ class ReportTest extends TestCase
         );
     }
 
+    public function test_the_version_comes_from_addon_xml(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '/^\d+\.\d+\.\d+$/',
+            Report::versionIn(__DIR__ . '/../app/addons/uptimistic/addon.xml')
+        );
+        $this->assertNull(Report::versionIn(__DIR__ . '/fixtures/no-such-addon.xml'));
+    }
+
     public function test_php_s_built_in_server_is_not_a_web_server(): void
     {
         $this->assertNull($this->find($this->report(['server_software' => 'PHP 8.4.1 Development Server']), 'PHP Development'));

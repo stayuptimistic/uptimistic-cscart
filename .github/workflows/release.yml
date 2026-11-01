@@ -1,0 +1,23 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  release:
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must match the version in addon.xml
+        run: test "${GITHUB_REF_NAME#v}" = "$(bin/version)"
+      - run: bin/build.sh
+      - run: gh release create "$GITHUB_REF_NAME" build/uptimistic-*.zip build/uptimistic-*.zip.sha256 --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

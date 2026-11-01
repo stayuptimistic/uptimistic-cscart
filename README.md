@@ -12,11 +12,18 @@ request gets the same answer as an unknown API address.
 Supports CS-Cart and Multi-Vendor 4.9.1 or later and PHP 5.6 or later, so it also covers the older shops
 that most need watching.
 
+## Releases
+
+The version lives in `addon.xml`. `bin/version` prints it, `bin/version 1.0.1` sets it. `bin/build.sh` builds
+`build/uptimistic-<version>.zip` and its `.sha256` from the last commit; `--dirty` includes uncommitted
+changes. Pushing a tag such as `v1.0.1` that matches the version runs the tests and publishes the zip as a
+GitHub release.
+
 ## Installation
 
 1. Build the add-on with `bin/build.sh`, or take the zip from a release.
 2. In the admin panel, open **Add-ons → Manage add-ons**, click **+** (Manual installation) and upload
-   `uptimistic.zip`.
+   `uptimistic-<version>.zip`.
 3. In Uptimistic, add a monitor of the **App report** type. The form creates a secret for you.
 4. Paste the secret into the add-on's **Report secret** setting and save.
 5. Set the monitor's URL to the address the add-on's settings show, then save the monitor:
