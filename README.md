@@ -59,6 +59,8 @@ API user or key is needed.
 - **Database**: the server's version. Uptimistic recognises MariaDB from it.
 - **Redis**: reported only when the cache, sessions or locks use it and PHP has the Redis extension.
 - **Composer packages**: everything in `app/lib/vendor/composer/installed.json`, development-only ones left out.
+  They and the JavaScript libraries carry `bundled_with`: CS-Cart ships them, so a shop's owner cannot update them
+  alone, and Uptimistic lists their vulnerabilities as information without changing the monitor's status.
 - **JavaScript libraries**: jQuery, jQuery Migrate, jQuery UI and Bootstrap from `js/lib`, under their npm
   names so that their advisories can be looked up.
 - **Add-ons**: the id and version of each active add-on. They are listed only; no lookups run on them.

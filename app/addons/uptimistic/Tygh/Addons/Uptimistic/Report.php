@@ -61,8 +61,8 @@ class Report
             ],
             'components' => array_merge(
                 $components,
-                $this->composerPackages(),
-                $this->javascriptLibraries(),
+                $this->composerPackages($facts['platform']),
+                $this->javascriptLibraries($facts['platform']),
                 $this->addons($facts['addons'], $updates)
             ),
         ];
@@ -177,9 +177,11 @@ class Report
     /**
      * The packages Composer installed, development-only ones left out.
      *
+     * @param string $platform What ships them: the shop's owner cannot update them alone.
+     *
      * @return list<array<string, string|null>>
      */
-    private function composerPackages()
+    private function composerPackages($platform)
     {
         $installed = $this->json($this->root_dir . '/app/lib/vendor/composer/installed.json');
         // Composer 2 wraps the list and names the dev packages; Composer 1 is a bare list.
@@ -197,6 +199,7 @@ class Report
                 'ecosystem' => 'Packagist',
                 'name'      => $package['name'],
                 'version'   => isset($package['version']) && is_string($package['version']) ? $package['version'] : null,
+                'bundled_with' => $platform,
             ];
         }
 
@@ -208,9 +211,11 @@ class Report
      * advisories can be looked up. CS-Cart does not install them through npm:
      * the versions come from the file names and the files' banners.
      *
+     * @param string $platform What ships them: the shop's owner cannot update them alone.
+     *
      * @return list<array<string, string|null>>
      */
-    private function javascriptLibraries()
+    private function javascriptLibraries($platform)
     {
         $folder = $this->root_dir . '/js/lib';
         $versions = [
@@ -224,7 +229,7 @@ class Report
 
         foreach ($versions as $name => $version) {
             if ($version !== null) {
-                $components[] = ['type' => 'package', 'ecosystem' => 'npm', 'name' => $name, 'version' => $version];
+                $components[] = ['type' => 'package', 'ecosystem' => 'npm', 'name' => $name, 'version' => $version, 'bundled_with' => $platform];
             }
         }
 

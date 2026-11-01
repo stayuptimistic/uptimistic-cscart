@@ -71,7 +71,7 @@ class ReportTest extends TestCase
         $report = $this->report();
 
         $this->assertSame(
-            ['type' => 'package', 'ecosystem' => 'Packagist', 'name' => 'smarty/smarty', 'version' => 'v4.5.5'],
+            ['type' => 'package', 'ecosystem' => 'Packagist', 'name' => 'smarty/smarty', 'version' => 'v4.5.5', 'bundled_with' => 'CS-Cart'],
             $this->find($report, 'smarty/smarty', 'Packagist')
         );
         $this->assertNull($this->find($report, 'phpunit/phpunit'));
@@ -166,6 +166,15 @@ class ReportTest extends TestCase
             ['type' => 'server', 'name' => 'LiteSpeed', 'version' => null],
             $this->find($this->report(['server_software' => 'LiteSpeed']), 'LiteSpeed')
         );
+    }
+
+    public function test_what_cs_cart_ships_says_so_and_add_ons_do_not(): void
+    {
+        $report = $this->report(['platform' => 'Multi-Vendor', 'addons' => ['seo' => '1.0']]);
+
+        $this->assertSame('Multi-Vendor', $this->find($report, 'jquery', 'npm')['bundled_with']);
+        $this->assertSame('Multi-Vendor', $this->find($report, 'smarty/smarty', 'Packagist')['bundled_with']);
+        $this->assertArrayNotHasKey('bundled_with', $this->find($report, 'seo'));
     }
 
     public function test_the_version_comes_from_addon_xml(): void
