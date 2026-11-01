@@ -2,7 +2,8 @@
 
 Lets the **App report** monitor in [Uptimistic](https://github.com/stayuptimistic) see what a CS-Cart or
 Multi-Vendor shop runs on: CS-Cart, PHP, the web server, the database, Redis, the Composer packages and
-JavaScript libraries CS-Cart ships, and the active add-ons, all with their versions. Uptimistic uses this
+JavaScript libraries CS-Cart ships, and the active add-ons, all with their versions, and which updates
+are out for CS-Cart and its add-ons. Uptimistic uses this
 list to show updates, end-of-life dates and known vulnerabilities across all your apps.
 
 The report is read-only. It answers only requests that Uptimistic signs with your secret; any other
@@ -35,13 +36,13 @@ API user or key is needed.
     "format": "uptimistic.app-report/1",
     "app": {"name": "My Shop", "environment": "production", "debug": false},
     "components": [
-        {"type": "platform", "name": "CS-Cart", "version": "4.19.1.SP1"},
+        {"type": "platform", "name": "CS-Cart", "version": "4.18.3", "latest": "4.18.4", "newest": "4.21.2"},
         {"type": "runtime", "name": "PHP", "version": "8.2.28"},
         {"type": "server", "name": "nginx", "version": "1.26.2"},
         {"type": "database", "name": "mysql", "version": "8.0.41"},
         {"type": "package", "ecosystem": "Packagist", "name": "smarty/smarty", "version": "v4.5.5"},
         {"type": "package", "ecosystem": "npm", "name": "jquery", "version": "3.5.1"},
-        {"type": "package", "ecosystem": "CS-Cart add-on", "name": "seo", "version": "1.0"}
+        {"type": "package", "ecosystem": "CS-Cart add-on", "name": "ab__antibot", "version": "1.1.0", "latest": "1.1.1"}
     ]
 }
 ```
@@ -54,6 +55,12 @@ API user or key is needed.
 - **JavaScript libraries**: jQuery, jQuery Migrate, jQuery UI and Bootstrap from `js/lib`, under their npm
   names so that their advisories can be looked up.
 - **Add-ons**: the id and version of each active add-on. They are listed only; no lookups run on them.
+- **Updates**: what CS-Cart's Upgrade Center has found, as `latest` (the next upgrade on offer) and, for
+  CS-Cart, `newest` (the newest release of all). Add-ons are covered when they have an upgrade connector, such
+  as those from the Marketplace. Once a day, after answering, the report asks the Upgrade Center to look again,
+  which sends the shop's licence number to CS-Cart's and the add-on vendors' servers, as the admin panel does.
+  To turn this off, switch off **Check for updates automatically** in CS-Cart's settings; the report then
+  shows what the admin panel last found.
 - **Debug mode**: on when `DEVELOPMENT` or `DEBUG_MODE` is defined. Uptimistic flags it in production.
 
 CS-Cart has no environment setting, so the report says `production`. On a development copy that has debug

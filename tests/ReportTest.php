@@ -24,6 +24,7 @@ class ReportTest extends TestCase
             'database_version' => '8.0.41',
             'redis_version'    => null,
             'addons'           => [],
+            'latest_available_version' => null,
         ], $facts));
     }
 
@@ -105,6 +106,54 @@ class ReportTest extends TestCase
 
         $this->assertSame(['type' => 'package', 'ecosystem' => 'CS-Cart add-on', 'name' => 'seo', 'version' => '1.0'], $component);
         $this->assertNull($this->find($this->report(['addons' => ['custom' => '']]), 'custom')['version']);
+    }
+
+    public function test_no_update_means_no_latest_on_cs_cart(): void
+    {
+        $this->assertArrayNotHasKey('latest', $this->find($this->report(), 'CS-Cart'));
+    }
+
+    public function test_the_next_upgrade_and_the_newest_release_of_cs_cart_are_reported(): void
+    {
+        $component = $this->find($this->report(['platform_version' => '4.18.3'], 'updates'), 'CS-Cart');
+
+        $this->assertSame('4.18.4', $component['latest']);
+        $this->assertSame('4.21.2', $component['newest']);
+    }
+
+    public function test_a_service_pack_counts_as_an_update(): void
+    {
+        $this->assertSame('4.14.2.SP1', $this->find($this->report(['platform_version' => '4.14.2'], 'servicepack'), 'CS-Cart')['latest']);
+    }
+
+    public function test_the_newest_release_is_enough_when_no_upgrade_is_on_offer(): void
+    {
+        $component = $this->find($this->report(['platform_version' => '4.18.3', 'latest_available_version' => '4.21.2']), 'CS-Cart');
+
+        $this->assertSame('4.21.2', $component['latest']);
+        $this->assertSame('4.21.2', $component['newest']);
+    }
+
+    public function test_an_upgrade_already_passed_is_not_an_update(): void
+    {
+        $report = $this->report(['platform_version' => '4.21.2', 'addons' => ['ab__antibot' => '1.2.0']], 'updates');
+
+        $this->assertArrayNotHasKey('latest', $this->find($report, 'CS-Cart'));
+        $this->assertArrayNotHasKey('newest', $this->find($report, 'CS-Cart'));
+        $this->assertArrayNotHasKey('latest', $this->find($report, 'ab__antibot'));
+    }
+
+    public function test_add_on_updates_are_reported(): void
+    {
+        $report = $this->report(['addons' => ['ab__antibot' => '1.1.0', 'seo' => '1.0']], 'updates');
+
+        $this->assertSame('1.1.1', $this->find($report, 'ab__antibot')['latest']);
+        $this->assertArrayNotHasKey('latest', $this->find($report, 'seo'));
+    }
+
+    public function test_a_broken_upgrade_file_is_ignored(): void
+    {
+        $this->assertArrayNotHasKey('latest', $this->find($this->report(['addons' => ['broken' => '1.0']], 'updates'), 'broken'));
     }
 
     public function test_the_web_server_comes_from_the_request(): void

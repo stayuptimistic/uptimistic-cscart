@@ -6,7 +6,8 @@ namespace Tygh\Addons\Uptimistic;
  * What the shop runs on, in the "uptimistic.app-report/1" format: CS-Cart, PHP,
  * the web server, the database, Redis when the shop uses it, the Composer
  * packages CS-Cart ships, the JavaScript libraries it loads and the active
- * add-ons. Names and versions only; no paths, hosts or settings.
+ * add-ons, with the updates CS-Cart knows of for itself and its add-ons. Names
+ * and versions only; no paths, hosts or settings.
  */
 class Report
 {
@@ -27,14 +28,15 @@ class Report
     }
 
     /**
-     * @param array{name: string, environment: string, debug: bool, platform: string, platform_version: string, server_software: string|null, database_version: string|null, redis_version: string|null, addons: array<string, string>} $facts
+     * @param array{name: string, environment: string, debug: bool, platform: string, platform_version: string, server_software: string|null, database_version: string|null, redis_version: string|null, addons: array<string, string>, latest_available_version: string|null} $facts
      *
      * @return array{format: string, app: array{name: string, environment: string, debug: bool}, components: list<array<string, string|null>>}
      */
     public function build(array $facts)
     {
+        $updates = $this->availableUpdates();
         $components = [
-            ['type' => 'platform', 'name' => $facts['platform'], 'version' => $facts['platform_version']],
+            $this->platform($facts, $updates),
             ['type' => 'runtime', 'name' => 'PHP', 'version' => PHP_VERSION],
         ];
 
@@ -61,9 +63,80 @@ class Report
                 $components,
                 $this->composerPackages(),
                 $this->javascriptLibraries(),
-                $this->addons($facts['addons'])
+                $this->addons($facts['addons'], $updates)
             ),
         ];
+    }
+
+    /**
+     * CS-Cart with its updates: "latest" is the next upgrade it offers, which
+     * may be a step on the way, and "newest" the newest release of all.
+     *
+     * @param array<string, mixed>                                  $facts
+     * @param array<string, array{to: string, newest: string|null}> $updates
+     *
+     * @return array<string, string|null>
+     */
+    private function platform(array $facts, array $updates)
+    {
+        $version = $facts['platform_version'];
+        $component = ['type' => 'platform', 'name' => $facts['platform'], 'version' => $version];
+        $next = isset($updates['core']) ? $updates['core']['to'] : null;
+        $newest = isset($updates['core']['newest']) ? $updates['core']['newest'] : $facts['latest_available_version'];
+
+        $next = $next !== null && self::isNewer($next, $version) ? $next : null;
+        $newest = $newest !== null && self::isNewer($newest, $version) ? $newest : null;
+
+        if ($next === null && $newest === null) {
+            return $component;
+        }
+
+        $component['latest'] = $next !== null ? $next : $newest;
+
+        if ($newest !== null) {
+            $component['newest'] = $newest;
+        }
+
+        return $component;
+    }
+
+    /**
+     * The upgrades CS-Cart's Upgrade Center has found, from the files it keeps
+     * in var/upgrade/packages.
+     *
+     * @return array<string, array{to: string, newest: string|null}> Keyed by "core" or the add-on id.
+     */
+    private function availableUpdates()
+    {
+        $updates = [];
+
+        foreach (glob($this->root_dir . '/var/upgrade/packages/*/schema.json') ?: [] as $file) {
+            $schema = $this->json($file);
+
+            if (isset($schema['to_version']) && is_string($schema['to_version'])) {
+                $updates[basename(dirname($file))] = [
+                    'to'     => $schema['to_version'],
+                    'newest' => isset($schema['latest_available_version']) && is_string($schema['latest_available_version'])
+                        ? $schema['latest_available_version']
+                        : null,
+                ];
+            }
+        }
+
+        return $updates;
+    }
+
+    /**
+     * Whether a version is newer, service packs included: 4.14.2.SP1 comes after 4.14.2.
+     *
+     * @param string $version
+     * @param string $than
+     *
+     * @return bool
+     */
+    private static function isNewer($version, $than)
+    {
+        return version_compare(str_ireplace('.sp', '.', $version), str_ireplace('.sp', '.', $than), '>');
     }
 
     /**
@@ -186,21 +259,29 @@ class Report
     }
 
     /**
-     * @param array<string, string> $addons Add-on ids and their versions.
+     * @param array<string, string>                                 $addons  Add-on ids and their versions.
+     * @param array<string, array{to: string, newest: string|null}> $updates
      *
      * @return list<array<string, string|null>>
      */
-    private function addons(array $addons)
+    private function addons(array $addons, array $updates)
     {
         $components = [];
 
         foreach ($addons as $id => $version) {
-            $components[] = [
+            $component = [
                 'type'      => 'package',
                 'ecosystem' => self::ADDON_ECOSYSTEM,
                 'name'      => (string) $id,
                 'version'   => $version !== '' ? (string) $version : null,
             ];
+
+            // An upgrade the add-on has already passed stays on disk until someone clears it.
+            if ($version !== '' && isset($updates[$id]) && self::isNewer($updates[$id]['to'], (string) $version)) {
+                $component['latest'] = $updates[$id]['to'];
+            }
+
+            $components[] = $component;
         }
 
         return $components;

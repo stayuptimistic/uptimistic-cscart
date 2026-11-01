@@ -3,11 +3,15 @@
 use Tygh\Addons\Uptimistic\Report;
 use Tygh\Addons\Uptimistic\Signature;
 use Tygh\Registry;
+use Tygh\UpgradeCenter\App;
 
 defined('BOOTSTRAP') or die('Access denied');
 
 /** The API resource the report answers at. */
 const UPTIMISTIC_REPORT_RESOURCE = 'uptimistic/report';
+
+/** How often the report asks CS-Cart to look for updates, in seconds. */
+const UPTIMISTIC_UPDATE_CHECK_INTERVAL = 86400;
 
 /**
  * Answers a signed report request. api.php starts no session and sets no
@@ -40,13 +44,60 @@ function fn_uptimistic_api_handle_request($api, &$authorized)
 
     $report = new Report(Registry::get('config.dir.root'));
 
+    $body = json_encode($report->build(fn_uptimistic_facts()), JSON_UNESCAPED_SLASHES);
+
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
     header('X-Robots-Tag: noindex');
 
-    echo json_encode($report->build(fn_uptimistic_facts()), JSON_UNESCAPED_SLASHES);
+    fn_uptimistic_send_and_look_for_updates($body);
 
     exit;
+}
+
+/**
+ * Sends the report, then lets CS-Cart look for updates once a day, so the next
+ * report knows of them and this one is not kept waiting. The shop's owner can
+ * turn this off with CS-Cart's own "Check for updates automatically" setting.
+ *
+ * @param string $body
+ *
+ * @return void
+ */
+function fn_uptimistic_send_and_look_for_updates($body)
+{
+    $is_due = Registry::get('settings.General.auto_check_updates') !== 'N'
+        && time() - (int) fn_get_storage_data('uptimistic_update_check_at') >= UPTIMISTIC_UPDATE_CHECK_INTERVAL;
+
+    if (!$is_due) {
+        echo $body;
+
+        return;
+    }
+
+    fn_set_storage_data('uptimistic_update_check_at', time());
+    ignore_user_abort(true);
+
+    header('Content-Length: ' . strlen($body));
+    header('Connection: close');
+
+    echo $body;
+
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } elseif (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    } else {
+        flush();
+    }
+
+    try {
+        App::instance()->checkUpgrades(false);
+    } catch (\Exception $e) {
+        return;
+    } catch (\Throwable $e) {
+        return;
+    }
 }
 
 /**
@@ -95,15 +146,16 @@ function fn_uptimistic_facts()
     $environment = Registry::get('config.uptimistic_environment');
 
     return [
-        'name'             => Registry::get('settings.Company.company_name') ?: PRODUCT_NAME,
-        'environment'      => $environment ? (string) $environment : 'production',
-        'debug'            => (defined('DEVELOPMENT') && DEVELOPMENT) || (defined('DEBUG_MODE') && DEBUG_MODE),
-        'platform'         => PRODUCT_NAME,
-        'platform_version' => PRODUCT_VERSION,
-        'server_software'  => isset($_SERVER['SERVER_SOFTWARE']) ? (string) $_SERVER['SERVER_SOFTWARE'] : null,
-        'database_version' => fn_uptimistic_database_version(),
-        'redis_version'    => fn_uptimistic_redis_version(),
-        'addons'           => fn_uptimistic_active_addons(),
+        'name'                     => Registry::get('settings.Company.company_name') ?: PRODUCT_NAME,
+        'environment'              => $environment ? (string) $environment : 'production',
+        'debug'                    => (defined('DEVELOPMENT') && DEVELOPMENT) || (defined('DEBUG_MODE') && DEBUG_MODE),
+        'platform'                 => PRODUCT_NAME,
+        'platform_version'         => PRODUCT_VERSION,
+        'server_software'          => isset($_SERVER['SERVER_SOFTWARE']) ? (string) $_SERVER['SERVER_SOFTWARE'] : null,
+        'database_version'         => fn_uptimistic_database_version(),
+        'redis_version'            => fn_uptimistic_redis_version(),
+        'addons'                   => fn_uptimistic_active_addons(),
+        'latest_available_version' => fn_get_storage_data('latest_available_version') ?: null,
     ];
 }
 
