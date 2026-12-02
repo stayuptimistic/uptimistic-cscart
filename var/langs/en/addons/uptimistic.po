@@ -5,8 +5,8 @@ msgstr "Project-Id-Version: uptimistic\n"
 "Language: en_US"
 
 msgctxt "Addons::name::uptimistic"
-msgid "Uptimistic app report"
-msgstr "Uptimistic app report"
+msgid "[isti.hu] Uptimistic app report"
+msgstr "[isti.hu] Uptimistic app report"
 
 msgctxt "Addons::description::uptimistic"
 msgid "Tells your Uptimistic monitor what the shop runs on: CS-Cart, PHP, the database, packages and add-ons, with versions. Signed, read-only."

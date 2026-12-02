@@ -6,8 +6,8 @@
     <status>active</status>
     <has_icon>true</has_icon>
     <default_language>en</default_language>
-    <supplier>Uptimistic</supplier>
-    <supplier_link>https://github.com/stayuptimistic/uptimistic-cscart</supplier_link>
+    <supplier>isti.hu</supplier>
+    <supplier_link>https://isti.hu</supplier_link>
     <compatibility>
         <core_version>
             <min>4.9.1</min>
