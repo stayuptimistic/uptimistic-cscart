@@ -16,8 +16,22 @@ that most need watching.
 
 The version lives in `addon.xml`. `bin/version` prints it, `bin/version 1.0.1` sets it. `bin/build.sh` builds
 `build/uptimistic-<version>.zip` and its `.sha256` from the last commit; `--dirty` includes uncommitted
-changes. Pushing a tag such as `v1.0.1` that matches the version runs the tests and publishes the zip as a
-GitHub release.
+changes. The package holds only `app`, `design` and `var`: `.gitattributes` marks everything else
+`export-ignore`, and the build stops if anything else would get in.
+
+To release, set the version, commit, and push a plain SemVer tag that matches it (no `v`):
+
+```bash
+bin/version 1.0.1
+git commit -am "Release 1.0.1"
+git tag 1.0.1
+git push origin main 1.0.1
+```
+
+The tag runs the tests and publishes the zip as a GitHub release. On the CS-Cart Marketplace, the
+product's **Update with Git** tab is connected to this repository through a push webhook, so the same tag
+also builds the Marketplace package from the tagged commit. The Marketplace adds it as *Disabled*: switch
+it to *Active* on the **Product packages** tab to release it.
 
 ## Installation
 

@@ -21,7 +21,15 @@ else
     if [ -n "$(git status --porcelain)" ]; then
         echo "Note: uncommitted changes are left out (use --dirty to include them)." >&2
     fi
-    git archive HEAD app design var | tar -x -C "$work"
+    # The whole tree, as the Marketplace's Git delivery sees it: .gitattributes
+    # leaves out everything that is not part of the add-on.
+    git archive --worktree-attributes HEAD | tar -x -C "$work"
+fi
+
+extra="$(cd "$work" && ls -A | grep -v -x -e app -e design -e var || true)"
+if [ -n "$extra" ]; then
+    echo "Not part of the add-on, add it to .gitattributes as export-ignore: $extra" >&2
+    exit 1
 fi
 
 version="$(ADDON_XML="$work/app/addons/uptimistic/addon.xml" "$root/bin/version")"

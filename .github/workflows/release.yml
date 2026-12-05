@@ -2,7 +2,8 @@ name: release
 
 on:
   push:
-    tags: ['v*']
+    # Plain SemVer (1.0.1), the only form the Marketplace's Git delivery builds from.
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
 
 jobs:
   tests:
@@ -16,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: The tag must match the version in addon.xml
-        run: test "${GITHUB_REF_NAME#v}" = "$(bin/version)"
+        run: test "$GITHUB_REF_NAME" = "$(bin/version)"
       - run: bin/build.sh
       - run: gh release create "$GITHUB_REF_NAME" build/uptimistic-*.zip build/uptimistic-*.zip.sha256 --generate-notes
         env:
